@@ -106,7 +106,11 @@ def inline(s):
         ext = ' rel="noopener" target="_blank"' if url.startswith("http") else ""
         return f'<a href="{url}"{ext}>{m.group(1)}</a>'
 
-    return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, s)
+    s = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, s)
+    # 相談先の電話番号(188・#9110)は、スマホから発信できるようにする
+    s = re.sub(r"(?<=[「(])188(?=[」)])", '<a href="tel:188">188</a>', s)
+    s = re.sub(r"(?<=「)#9110(?=」)", '<a href="tel:%239110">#9110</a>', s)
+    return s
 
 
 def to_blocks(md):
@@ -570,6 +574,8 @@ def render_method(m, methods):
     )
     is_caution = m["category"] == "caution"
     quiz_cta = '<p class="quiz-link"><a href="../quiz/">クイズ: 怪しい話に気づけるか、選択式で確かめる</a></p><p class="quiz-link"><a href="../help/">お金を払う前・払ってしまったあとの相談先</a></p>' if m["category"] == "caution" else ""
+    if m["category"] != "caution" and re.search(r"188|#9110", m.get("body", "") or "") :
+        quiz_cta = '<p class="quiz-link"><a href="../help/">お金を払う前・払ってしまったあとの相談先</a></p>'
     banner = '<p class="caution-banner">稼ぎ方ではなく、手を出してはいけない話(怪しい話・違法な話)の解説です</p>' if is_caution else ""
     page = f"""<div class="wrap doc{" cat-caution" if is_caution else ""}">
   <div class="doc-head">
