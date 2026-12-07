@@ -329,6 +329,10 @@ def ai_dots(n):
     return f'<span class="auto-gauge" role="img" aria-label="AIでの自動化しやすさ {n}/5">{cells}</span>'
 
 
+def score_text(n):
+    return f'<span class="score">{n}/5</span>'
+
+
 def ad_slot():
     ads = CONFIG.get("ads", {})
     if not ads.get("enabled"):
@@ -554,10 +558,10 @@ def render_method(m, methods):
         ("収益化まで", esc(m["time_to_income"])),
         ("必要なスキル", esc(m["skill"])),
         ("顔出し", esc(m["face"])),
-        ("リスク度", f'{risk_dots(m["risk"])} {esc(m["risk_label"])}'),
+        ("リスク度", f'{risk_dots(m["risk"])}{score_text(m["risk"])} {esc(m["risk_label"])}'),
     ]
     if m.get("ai_auto"):
-        spec_rows.append(("AI自動化しやすさ", f'{ai_dots(m["ai_auto"])} {esc(m["ai_auto_label"])}'))
+        spec_rows.append(("AI自動化しやすさ", f'{ai_dots(m["ai_auto"])}{score_text(m["ai_auto"])} {esc(m["ai_auto_label"])}'))
     spec = "".join(f"<tr><th scope=\"row\">{k}</th><td>{v}</td></tr>" for k, v in spec_rows)
     inpage = "".join(f'<li><a href="#{sid}">{esc(t)}</a></li>' for sid, t in nav)
     books = ""
@@ -614,8 +618,8 @@ def render_index(methods):
         if items:
             rows = "".join(
                 f'<li><div class="toc-row"><a href="methods/{esc(m["slug"])}.html">{esc(m["title"])}</a>'
-                f'<span class="leader" aria-hidden="true"></span><span class="toc-meta"><span><small>リスク</small>{risk_dots(m["risk"])}</span>'
-                + (f'<span><small>自動化</small>{ai_dots(m["ai_auto"])}</span>' if m.get("ai_auto") else "")
+                f'<span class="leader" aria-hidden="true"></span><span class="toc-meta"><span><small>リスク</small>{risk_dots(m["risk"])}{score_text(m["risk"])}</span>'
+                + (f'<span><small>自動化</small>{ai_dots(m["ai_auto"])}{score_text(m["ai_auto"])}</span>' if m.get("ai_auto") else "")
                 + '</span></div>'
                 f'<p class="toc-sum">{esc(m["summary"])}</p></li>'
                 for m in items
