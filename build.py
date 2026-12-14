@@ -57,7 +57,7 @@ def parse_front(text, name):
         else:
             k, _, v = line.partition(":")
             key, v = k.strip(), v.strip()
-            meta[key] = [] if (key in LIST_KEYS and not v) else v
+            meta[key] = [] if (key in LIST_KEYS and v in ("", "[]")) else v
     for k in REQUIRED:
         if not meta.get(k):
             raise SystemExit(f"{name}: メタ情報 {k} がありません")
